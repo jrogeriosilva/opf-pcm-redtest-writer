@@ -231,7 +231,7 @@ Valor válido pelo schema mas derivado errado do payload de negócio: `personTyp
 - **Camada intermediária:** as regras extraídas viram um catálogo de casos declarativo interno; o gerador de código é uma camada separada, trocável por stack.
 - **Destino:** os testes entram na **suíte pré-existente do projeto**, seguindo as convenções dela (localização, naming, framework, fixtures) — não em pasta isolada.
 - **Marcação:** nome/tag identificável (`pcm-redtest`) para permitir execução filtrada e futura remoção.
-- **Template pronto:** TypeScript/Node, detectando Jest ou Vitest pelo `package.json`. Demais stacks por detecção genérica, seguindo o padrão do que já existe no repo.
+- **Templates prontos:** Vitest e Jest, cada um com profundidade equivalente e válido tanto para JavaScript puro quanto para TypeScript. A detecção é por dependência e arquivo de config; havendo os dois no projeto, vale o que os testes vizinhos do módulo alvo usam. Demais stacks por detecção genérica, seguindo o padrão do que já existe no repo.
 - **Payloads de entrada:** sintetizados a partir dos specs de negócio via MCP, reaproveitando fixtures do repo quando existirem. Sempre dados sintéticos — se a skill encontrar CPF/CNPJ/token reais no repo, mascara e avisa, nunca copia para fixture nova.
 - **Idioma:** código, nomes de teste e comentários em inglês.
 
@@ -298,8 +298,8 @@ pcm-redtest-writer/
 │   ├── seam-detection.md         # heurísticas de scan por stack
 │   └── memory-schema.md          # esquema do pcm_project_memory.md
 └── templates/
-    ├── typescript-vitest.md
-    ├── typescript-jest.md
+    ├── vitest.md
+    ├── jest.md
     └── generic.md
 ```
 

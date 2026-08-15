@@ -142,7 +142,13 @@ Os testes entram na **suíte pré-existente do projeto**, seguindo as convençõ
 - Código, nomes de teste e comentários em **inglês**.
 - Prefira casos parametrizados/table-driven — uma linha por regra violada — em vez de 40 funções copiadas.
 
-Templates: [templates/typescript-vitest.md](templates/typescript-vitest.md), [templates/typescript-jest.md](templates/typescript-jest.md), [templates/generic.md](templates/generic.md) para as demais stacks.
+Templates, por framework detectado (valem para JavaScript e TypeScript):
+
+- [templates/vitest.md](templates/vitest.md) — `vitest` nas dependências ou `vitest.config.*`
+- [templates/jest.md](templates/jest.md) — `jest` nas dependências, `jest.config.*` ou chave `jest` no manifesto
+- [templates/generic.md](templates/generic.md) — demais stacks (Java, Python, Go, C#, ...)
+
+Se o projeto declarar Jest **e** Vitest, siga o que os testes vizinhos do módulo alvo usam, não o que a raiz declara.
 
 ---
 

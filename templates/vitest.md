@@ -1,6 +1,8 @@
-# Template — TypeScript / Vitest
+# Template — Vitest (JavaScript ou TypeScript)
 
-Detecte Vitest pelo `vitest` no `package.json` ou pela presença de `vitest.config.*`. Se o projeto tiver ambos Jest e Vitest, use o que os testes vizinhos do módulo alvo usam.
+Detecte Vitest por `vitest` nas dependências do `package.json` ou por `vitest.config.*` / bloco `test` no `vite.config.*`. Se o projeto tiver Jest **e** Vitest, siga o que os testes vizinhos do módulo alvo usam — não o que a raiz declara. Para Jest, veja [jest.md](jest.md).
+
+Vale igual para JavaScript puro e TypeScript. Os exemplos abaixo estão em TS; em JS, remova as anotações de tipo.
 
 Adapte imports, caminhos e estilo ao que já existe no repo — este é um esqueleto, não um padrão a impor.
 
@@ -120,6 +122,8 @@ export function paymentsV5Consent(overrides: Partial<Input> = {}): Input {
 ```
 
 Dados sempre sintéticos. Nunca copie orgId, CPF, CNPJ ou token real do repo.
+
+**Não use snapshots** (`toMatchSnapshot`) para estes testes. Um snapshot registra o comportamento atual — inclusive o errado — e um redtest precisa asserir contra a **regra**, não contra o que o código faz hoje.
 
 ## Convenções
 

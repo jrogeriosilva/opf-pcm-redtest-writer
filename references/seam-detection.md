@@ -36,7 +36,9 @@ clientOrgId            serverOrgId
 
 **Java / Kotlin** — procure classes `*Report*`, `*Pcm*`, `*Metric*`, `*Telemetry*`; DTOs com `@JsonProperty("additionalInfo")`; mappers MapStruct. Atenção especial a `@JsonInclude(NON_NULL)` na classe do reporte: isso **apaga campos que deveriam ir explicitamente vazios** e é bug invisível na leitura do mapeador. Cliente HTTP: Feign, RestTemplate, WebClient.
 
-**TypeScript / Node** — funções `buildReport`, `toPcm*`, `mapToReport`; tipos/interfaces com `additionalInfo`; validação com zod/io-ts (o schema declarado é ótimo ponto de asserção). Cliente: axios, fetch, got. Verifique `JSON.stringify` com replacer que remove `undefined`.
+**JavaScript / TypeScript (Node)** — funções `buildReport`, `toPcm*`, `mapToReport`; tipos/interfaces com `additionalInfo`; validação com zod/io-ts (o schema declarado é ótimo ponto de asserção). Cliente: axios, fetch, got. Verifique `JSON.stringify` com replacer que remove `undefined`.
+
+Framework de teste: **Vitest** por `vitest` nas dependências ou `vitest.config.*` / bloco `test` no `vite.config.*`; **Jest** por `jest` nas dependências, `jest.config.*` ou chave `jest` no `package.json`. Se os dois aparecerem, **não decida pela raiz** — abra um teste vizinho do módulo alvo e veja qual é usado ali (monorepos costumam migrar pacote a pacote). Registre na memória qual foi e o comando de filtro que de fato funcionou: `-t` casa nome de teste, `--testPathPattern` casa caminho de arquivo, e os dois existem nos dois frameworks.
 
 **Python** — funções/classes `*report*`, `*pcm*`; modelos Pydantic (cuidado com `exclude_none=True` no `.dict()`/`.model_dump()`, mesmo problema do `NON_NULL`); `dataclasses.asdict`. Cliente: requests, httpx.
 

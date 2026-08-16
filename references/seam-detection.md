@@ -71,6 +71,50 @@ Sintomas: o payload é montado inline dentro do handler HTTP, com valores lidos 
 
 A decisão de refatorar é do usuário.
 
+## Seam sub-parametrizado
+
+Terceiro estado, entre "tem seam" e "não tem seam": a função existe, é pura e exportada, **mas a assinatura não recebe os dados de que a regra precisa**. Caso real encontrado em campo:
+
+```js
+buildConsentReportAdditionalInfo({ response, token, httpStatus, errorCodes })
+//                                 ↑ o payload de request nunca chega aqui
+```
+
+`personType`, `paymentType`, `localInstrument`, `paymentSchedule` e `companyProfileInfo` derivam todos do **request**. São estruturalmente impossíveis de cumprir nessa forma.
+
+**Seam observável não é o mesmo que seam alimentável.** Registre os dois na memória: o que a função devolve e o que ela aceita.
+
+**Nunca invente parâmetro, nome de campo ou forma de argumento que a assinatura não declara** — é a regra inviolável 6. Assim como você não presume a forma do schema da PCM, não presume a forma da API do projeto. Passar um `request` que o builder ignora não testa o backend: testa a fixture.
+
+Quando uma regra do lote depende de dado que não entra no seam, nesta ordem:
+
+| # | Passo | Resultado |
+|---|---|---|
+| 1 | Procure outro produtor do campo — enricher, middleware, interceptor, decorator, o chamador do builder — buscando pelo nome do campo | achou → o seam **daquele campo** é outro; registre na seção 2 da memória e gere o caso lá |
+| 2 | Nenhum produtor em lugar nenhum | é **achado**, não obstáculo: gere o caso asserindo a consequência observável (campo ausente ou vazio no reporte) e reporte com a severidade da regra |
+| 3 | O dado existe só no chamador e o nível 1 não alcança | suba para o nível 2 (mock do cliente HTTP) só nesses campos, e anote a mudança de nível na memória |
+
+Não há quarta opção. Se nenhum passo serve, o campo vai para **Não coberto** no resumo, com a assinatura atual e o parâmetro que faltaria — isso é proposta de refactor, e proposta é onde você para (regra inviolável 3).
+
+### A asserção tautológica que nasce daqui
+
+Cuidado com o caso que sobra: se o valor esperado é exatamente o que a fixture injetou e a implementação é passthrough, o teste **não prova nada** — passa com qualquer backend que devolva o que recebeu.
+
+```js
+// fixture injeta naturezaJuridica: '2135'
+expect(info.naturezaJuridica).toMatch(/^\d{4}$/);   // tautologia
+```
+
+Redtest mira a **transformação**: derivação, normalização, default obrigatório, omissão, corte da lista no primeiro item. Se a forma que a API de negócio entrega e a forma que a PCM pede coincidem, e o campo é passthrough puro, **não há caso** — registre isso e siga.
+
+## Quando não há suíte
+
+Seam ausente e runner ausente são coisas diferentes, e o scan tem que devolver as duas separadas. Sintomas do segundo: nenhum framework nas dependências, nenhum arquivo casando com padrão de teste, nenhum script ou alvo de teste no manifesto.
+
+Isso **não** é motivo para parar como no caso do seam — é motivo para escolher entre os três caminhos de SKILL.md, PASSO 0 §*Projeto sem suíte de testes*. Antes de propor instalação, verifique se a stack já resolve de graça: Go (`go test`), Python (`unittest` na stdlib) e Node ≥20 (`node --test`) executam teste sem instalar nada e sem tocar no manifesto. O problema de instalação é, na prática, de JS com Jest/Vitest, Java e .NET.
+
+O que o scan devolve neste caso, na seção 4 da memória: `Suíte: inexistente`, mais o runner embutido candidato e o que faltaria para o runner de mercado. Sem isso, a próxima execução repete a pergunta ao usuário.
+
 ## Falsos seams
 
 Cuidado com dois casos que parecem seam e não são:

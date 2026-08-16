@@ -21,6 +21,11 @@ Como as regras vivem no MCP `opf-br`, como identificá-las sem colapsar contradi
 
 **Nunca só o nome do campo.** O domínio tem `consentId`, `consentId-2`, `consentId-3`, `consentid-4`, `consentid-5` que diferem apenas por versão ou endpoint. Um modelo indexado por nome de campo colapsa regras contraditórias e gera testes que se anulam.
 
+Cuidado com dois desses componentes, que **não são valores atômicos**:
+
+- `httpCode` pode vir como prosa composta — `localInstrument` traz `"Todos (POST)\nTodos menos 4xx e 5xx (GET/PATCH)"`. Não compare por igualdade; leia.
+- `metodos` pode vir como `["Todos"]`, que significa *todos os verbos*, não um verbo chamado "Todos". Isso tem consequência direta na busca — veja [mcp-query-traps.md](mcp-query-traps.md).
+
 Exemplo real — o mesmo `consentId` aparece em:
 - `1621622796:consentid` (Iniciação de Pagamentos, v4 **e** v5)
 - `1621622796:consentid-2` (só v4)
@@ -90,6 +95,8 @@ Reporte estas de saída quando a família correspondente entrar em escopo — el
 | Descrições de `os` e `osVersion` **trocadas** (`os` diz "Versão do Sistema Operacional", `osVersion` diz "Sistema Operacional") | schemas de hybrid flow |
 | `statusSummary` no swagger usa `temporarilyUnavailable` e `pendingAuthorisation`; a tabela DC - Recursos usa `temporary_unavailable` e `pending_authorisation` | DC - Recursos |
 | `errorCodes` declarado `type: string` no swagger, mas a regra de preenchimento (na própria descrição e na tabela) fala em **lista** de `.errors[].code`, com lista vazia quando não houver | `additionalInfo` private |
+| Enum `personType` traz `"PESSOA_JURÍDICA"` (com acento) no swagger contra `PESSOA_JURIDICA` (sem acento) no domínio da tabela | Iniciação de Pagamentos |
+| Enum `localInstrument` do swagger tem 6 valores (`MANU`, `DICT`, `INIC`, `AUTO`, `QRDN`, `QRES`); o domínio da tabela tem 8 — inclui `APDN` e `APES` | Iniciação de Pagamentos |
 
 Ao gerar caso sobre um campo com espaço espúrio no enum: a regra do Confluence manda o valor **sem** espaço. Gere o teste esperando o valor limpo e registre a divergência.
 

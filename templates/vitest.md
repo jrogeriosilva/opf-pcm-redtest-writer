@@ -4,7 +4,7 @@ Detecte Vitest por `vitest` nas dependências do `package.json` ou por `vitest.c
 
 Vale igual para JavaScript puro e TypeScript. Os exemplos abaixo estão em TS; em JS, remova as anotações de tipo.
 
-Adapte imports, caminhos e estilo ao que já existe no repo — este é um esqueleto, não um padrão a impor.
+Adapte imports, caminhos, **assinaturas** e estilo ao que já existe no repo — este é um esqueleto, não um padrão a impor. O `buildClientReport(payloadDeNegocio)` dos exemplos é uma forma possível, não a do seu projeto: chame o builder como ele é declarado, nunca como o template desenha. Se a assinatura real não recebe o dado que a regra exige, veja [../references/seam-detection.md](../references/seam-detection.md) §Seam sub-parametrizado — não invente parâmetro.
 
 ## Estrutura de um arquivo de redtest
 

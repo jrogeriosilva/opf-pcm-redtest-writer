@@ -294,9 +294,10 @@ pcm-redtest-writer/
 │   └── SPEC.md                   # este documento — fora do payload da skill
 ├── references/
 │   ├── pcm-rules-model.md        # identidade da regra, precedência, snapshot
+│   ├── mcp-query-traps.md        # as 5 armadilhas de busca que perdem regras em silêncio
 │   ├── bug-taxonomy.md           # as 4 famílias com geradores concretos
-│   ├── seam-detection.md         # heurísticas de scan por stack
-│   └── memory-schema.md          # esquema do pcm_project_memory.md
+│   ├── seam-detection.md         # heurísticas de scan por stack, seam sub-parametrizado
+│   └── memory-schema.md          # esquema do pcm_project_memory.md (v2)
 └── templates/
     ├── vitest.md
     ├── jest.md
@@ -320,3 +321,21 @@ Três pontos mudaram em relação ao que foi acordado no questionário, todos po
 | Caminho da memória | `.claude/skills/pcm-redtest-writer/` | `.claude/pcm-redtest-writer/` | evita colisão com o caminho de descoberta de skills do projeto (§4) |
 | Chave do lote | família + papel | família + papel + página de `additionalInfo` | os dois eixos são ortogonais; a chave anterior não tinha pertinência definida (§6) |
 | Subagente do scan | `Explore` | `general-purpose` | o mapa campo→origem exige arquivo:linha exatos, que o `Explore` não garante (§2.1) |
+
+## 15. Correções após o primeiro teste de campo
+
+Primeira execução num projeto real (mock de Pagamentos v4, JS/CommonJS, sem suíte de testes, papel CLIENT, lote `/consents`). A skill cumpriu o objetivo — 7 bugs materiais achados a partir de regra normativa —, mas o teste expôs nove defeitos. Todos foram verificados de forma adversarial antes de virar correção; três diagnósticos do relatório estavam errados e foram reenquadrados.
+
+| # | Defeito | Veredito da verificação | Correção |
+|---|---|---|---|
+| 1 | Filtros do MCP perdem regras em silêncio | **Confirmado e subestimado** — o relatório achou 1 armadilha, a verificação achou 5 | novo `references/mcp-query-traps.md` + protocolo de conferência obrigatório antes de fechar o catálogo |
+| 2 | Seam existe mas não recebe os dados da regra | Confirmado | terceiro estado em `seam-detection.md`, nova regra inviolável 6, roteiro de 3 passos, proibição de asserção tautológica |
+| 3 | Projeto sem suíte de testes é estado indefinido | Confirmado — mas o enquadramento do relatório estava errado: a regra 7 não foi "quebrada pela skill", ela é absoluta e o operador resolveu a ambiguidade contra ela | PASSO 0 §*Projeto sem suíte*, com caminho de consentimento explícito e ressalva de que "sem suíte" ≠ "sem runner" |
+| 4 | Gate do PASSO 6 não é operacionalizado | Confirmado | tabela de 7 vereditos com evidência obrigatória e destino; seção *Triagem* no resumo |
+| 5 | PASSO 6 "contradiz" a seção Waivers | **Reenquadrado** — é omissão, não contradição: o PASSO 6 nunca manda escrever waiver | separação entre *exclusão verificada* (do agente, com evidência, não silencia) e *waiver* (só do usuário, silencia) |
+| 6 | Chave do lote não modela endpoint | Confirmado, mas a causa alegada foi **refutada** — 33 regras couberam em 38 casos, dentro do teto; o gatilho real é o pedido do usuário, não capacidade | endpoint vira 4º componente opcional da chave e argumento de invocação |
+| 7 | Entrega só no chat é frágil | **Parcialmente refutado** — "único rastro persistente" era afirmação falsa da própria skill: testes gerados e memória persistem | decisão do dono mantida; corrigida a afirmação falsa e criada a seção 8 (Achados) na memória |
+| 8 | Proporção 80/20 não sobrevive a causa raiz única | **Majoritariamente refutado** — não existe cota, só teto; o relatório confundiu negativo/positivo com vermelho/verde | esclarecido que é mistura de tipo de caso, não previsão de resultado; consolidação por causa raiz movida para o PASSO 7, onde a causa é conhecida |
+| 9 | Subagente obrigatório em repo pequeno | Confirmado, severidade baixa | decisão pelo grep discriminante; subagente segue padrão, caminho direto é exceção |
+
+Uma decisão do dono foi preservada contra a recomendação do relatório: **entrega só no chat, sem arquivo de relatório**. O problema real não era a ausência do arquivo, e sim a skill afirmar sobre si mesma que a linha de Progresso era o único rastro — o que era falso.
